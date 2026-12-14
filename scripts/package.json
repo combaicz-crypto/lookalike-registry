@@ -1,0 +1,7 @@
+{
+  "name": "ocv-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Command-line helper for Official Claim Verifier on GenLayer Studionet",
+  "dependencies": { "genlayer-js": "2.2.0" }
+}

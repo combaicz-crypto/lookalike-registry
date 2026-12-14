@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Official Domain / Lookalike Registry — keyless Studionet reader</title>
+  <meta name="description" content="Read on-chain look-alike verdicts (OFFICIAL / LOOKALIKE / UNKNOWN) of a GenLayer Intelligent Contract on Studionet. No wallet needed for reads." />
+  <style>
+    :root { color-scheme: light dark; --ok:#0a7d4f; --bad:#c0262d; --unk:#5b6b7a; --line: color-mix(in srgb, CanvasText 18%, Canvas); }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 1.5rem auto 4rem; padding: 0 1rem; line-height: 1.5; }
+    h1 { margin-bottom: .25rem; }
+    h2 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+    .lede { margin-top: 0; opacity: .9; }
+    label { display: block; font-weight: 600; margin: .7rem 0 .15rem; font-size: .92rem; }
+    input, select, button { width: 100%; font: inherit; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: Canvas; color: CanvasText; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover:not(:disabled) { border-color: CanvasText; }
+    button:disabled { opacity: .55; cursor: progress; }
+    button.primary { background: CanvasText; color: Canvas; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+    .row > * { flex: 1; min-width: 10rem; width: auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem; }
+    .note { opacity: .85; font-size: .93rem; }
+    .panel { border: 1px solid var(--line); border-radius: .6rem; padding: .8rem 1rem; margin-top: .8rem; }
+    details.panel > summary { cursor: pointer; font-weight: 600; }
+    .badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; color: #fff; font-weight: 700; letter-spacing: .02em; }
+    .OFFICIAL { background: var(--ok); } .LOOKALIKE { background: var(--bad); } .UNKNOWN, .NOT_CHECKED { background: var(--unk); }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: .5rem; }
+    th, td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); vertical-align: top; word-break: break-word; }
+    tr.clickable { cursor: pointer; } tr.clickable:hover { background: color-mix(in srgb, CanvasText 6%, Canvas); }
+    code, pre { font-family: ui-monospace, monospace; font-size: .85rem; }
+    pre { white-space: pre-wrap; word-break: break-word; background: color-mix(in srgb, CanvasText 7%, Canvas); padding: .7rem; border-radius: .4rem; max-height: 22rem; overflow: auto; }
+    .error { border-color: var(--bad); color: var(--bad); }
+    .links a { margin-right: 1rem; }
+    .hint { font-size: .85rem; opacity: .8; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: .6rem 0 0; font-size: .92rem; }
+    dt { font-weight: 600; } dd { margin: 0; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <h1>Official Domain / Lookalike Registry</h1>
+  <p class="lede">
+    A GenLayer Intelligent Contract checks whether a <strong>candidate URL</strong> is on a project's
+    <strong>official site</strong>, a <strong>look-alike</strong>, or <strong>unknown</strong>. It compares the domains
+    deterministically and lets validators fetch both pages and label them with the network LLM.
+    This page <strong>reads</strong> stored results from <strong>Studionet</strong> (chain ID 61999).
+    Reading needs <strong>no wallet, no signature, no fee</strong>.
+  </p>
+  <p class="note"><strong>Not a guarantee.</strong> A verdict reflects the pages at the time validators fetched them and can be wrong.
+    <code>UNKNOWN</code> is a normal answer. Never enter a seed phrase or private key anywhere because of a verdict here.</p>
+
+  <h2>1 · Contract</h2>
+  <label for="address">Contract address on Studionet</label>
+  <input id="address" placeholder="0x… (40 hex characters)" autocomplete="off" spellcheck="false" />
+  <p class="hint" id="configNote"></p>
+  <p class="hint">Tip: add <code>?address=0x…&amp;check=quip-xyz</code> to this page's URL to share a ready link.</p>
+  <div class="links note" id="links" hidden>
+    <a id="explorerLink" target="_blank" rel="noopener noreferrer">Open in Studio explorer ↗</a>
+    <a id="studioLink" target="_blank" rel="noopener noreferrer">Import in GenLayer Studio ↗</a>
+  </div>
+
+  <h2>2 · Stored checks</h2>
+  <div class="row">
+    <button id="list" type="button" class="primary">List all checks</button>
+  </div>
+  <div id="listPanel"></div>
+
+  <label for="preset">Documented demo check (fills the check ID)</label>
+  <select id="preset">
+    <option value="">— custom —</option>
+    <option value="quip-xyz">quip.network vs quipnetwork.xyz (expect LOOKALIKE)</option>
+    <option value="gl-typo">genlayer.com vs gen1ayer.com (expect LOOKALIKE)</option>
+    <option value="gl-www">genlayer.com vs www.genlayer.com (expect OFFICIAL)</option>
+    <option value="gl-docs">genlayer.com vs docs.genlayer.com (expect OFFICIAL)</option>
+    <option value="gl-app">genlayer.com vs genlayer.app (expect UNKNOWN)</option>
+    <option value="gl-foundation">genlayer.com vs portal.genlayer.foundation (expect UNKNOWN)</option>
+    <option value="gl-unrelated">genlayer.com vs writ.fi (expect UNKNOWN)</option>
+  </select>
+  <label for="checkId">Check ID (letters, digits, <code>. _ -</code>, max 64)</label>
+  <input id="checkId" placeholder="quip-xyz" autocomplete="off" />
+  <div class="row">
+    <button id="read" type="button" class="primary">Read result</button>
+  </div>
+
+  <div id="result" class="panel" aria-live="polite">
+    <span class="note">Click <strong>List all checks</strong> or enter a check ID and click <strong>Read result</strong>.</span>
+  </div>
+
+  <details class="panel">
+    <summary>Domain-only preview (keyless view, no fetch, no LLM)</summary>
+    <p class="note">Shows only the deterministic domain comparison (<code>analyze_domains</code>). It is not a verdict.</p>
+    <div class="grid">
+      <div><label for="pProject">Project name</label><input id="pProject" value="Quip Network" /></div>
+      <div><label for="pOfficial">Official URL (https)</label><input id="pOfficial" value="https://quip.network" /></div>
+      <div><label for="pCandidate">Candidate URL</label><input id="pCandidate" value="https://quipnetwork.xyz" /></div>
+    </div>
+    <div class="row"><button id="preview" type="button">Preview domain relation</button></div>
+    <pre id="previewOut">Nothing previewed yet.</pre>
+  </details>
+
+  <details class="panel" id="writePanel">
+    <summary>Optional · register and run a new check (needs a wallet that signs)</summary>
+    <p class="note">
+      Writes need a signer. Easiest path: use <a href="https://studio.genlayer.com" target="_blank" rel="noopener noreferrer">GenLayer Studio</a>
+      with its built-in account and 💧 faucet. This page can also send the two transactions through an injected wallet
+      (<strong>use a dedicated Studionet test wallet only</strong>; this page never holds or sees a key).
+    </p>
+    <label for="newId">New check ID</label>
+    <input id="newId" placeholder="my-check-1" autocomplete="off" />
+    <div class="grid">
+      <div><label for="wProject">Project name</label><input id="wProject" value="Quip Network" /></div>
+      <div><label for="wOfficial">Official URL (https)</label><input id="wOfficial" value="https://quip.network" /></div>
+      <div><label for="wCandidate">Candidate URL (https or http)</label><input id="wCandidate" value="https://quipnetwork.xyz" /></div>
+    </div>
+    <div class="row">
+      <button id="register" type="button">1 · Register check (wallet signs)</button>
+      <button id="run" type="button">2 · Run check (wallet signs)</button>
+    </div>
+    <p class="note" id="walletStatus">Wallet: not used for reads.</p>
+  </details>
+
+  <h2>Raw response</h2>
+  <pre id="raw">Nothing read yet.</pre>
+
+  <p class="note">
+    Limits: the contract trusts the official URL you give it; it cannot know every domain a project owns, so the same name under
+    another ending (for example genlayer.com vs portal.genlayer.foundation) returns UNKNOWN. Pages behind bot challenges cannot be read.
+    Studionet is a temporary hosted dev network and can be reset.
+    <a href="https://docs.genlayer.com/developers/networks" target="_blank" rel="noopener noreferrer">Networks</a> ·
+    <a href="https://docs.genlayer.com/developers/decentralized-applications/reading-data" target="_blank" rel="noopener noreferrer">Reading data</a>
+  </p>
+
+  <script src="config.js"></script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/genlayer-js@2.2.0";
+    import { studionet } from "https://esm.sh/genlayer-js@2.2.0/chains";
+    import { TransactionHashVariant } from "https://esm.sh/genlayer-js@2.2.0/types";
+
+    const $ = (id) => document.getElementById(id);
+    const resultEl = $("result");
+    const rawEl = $("raw");
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function setRaw(value) { rawEl.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2); }
+    function showError(message) {
+      resultEl.className = "panel error";
+      resultEl.innerHTML = "<strong>Could not read.</strong> " + esc(message);
+      setRaw(message);
+    }
+    function showInfo(html) { resultEl.className = "panel"; resultEl.innerHTML = html; }
+    function friendly(err) {
+      const msg = String(err && err.message ? err.message : err);
+      if (/unknown check|not found/i.test(msg)) return "No such check ID. Use “List all checks” to see stored IDs.";
+      if (/fetch|network|failed to|timeout/i.test(msg)) return "Network problem reaching the Studionet RPC (" + msg + "). Try again; Studionet is a temporary dev network.";
+      return msg + " — check that the address is a deployed Lookalike Registry on Studionet (chain ID 61999).";
+    }
+    function address() {
+      const value = $("address").value.trim();
+      if (!/^0x[0-9a-fA-F]{40}$/.test(value)) throw new Error("Paste a 20-byte Studionet contract address (0x followed by 40 hex characters).");
+      return value;
+    }
+    function checkId(id) {
+      const value = $(id || "checkId").value.trim();
+      if (!value) throw new Error("Check ID is empty. Pick a demo check or type one.");
+      if (!/^[A-Za-z0-9._-]{1,64}$/.test(value)) throw new Error("Check ID may only use letters, digits, '.', '_' and '-' (max 64).");
+      return value;
+    }
+    function parseView(raw) {
+      if (typeof raw === "string") { try { return JSON.parse(raw); } catch { return raw; } }
+      return raw;
+    }
+    function updateLinks() {
+      const v = $("address").value.trim();
+      const ok = /^0x[0-9a-fA-F]{40}$/.test(v);
+      $("links").hidden = !ok;
+      if (ok) {
+        $("explorerLink").href = "https://explorer-studio.genlayer.com/address/" + v;
+        $("studioLink").href = "https://studio.genlayer.com/?import-contract=" + v;
+      }
+    }
+    function busy(on) { for (const id of ['list', 'read', 'preview', 'register', 'run']) $(id).disabled = on; }
+    async function readMethod(functionName, args) {
+      const client = createClient({ chain: studionet });
+      const base = { address: address(), functionName, args };
+      try {
+        return await client.readContract({ ...base, transactionHashVariant: TransactionHashVariant.LATEST_FINAL });
+      } catch (err) {
+        // A freshly deployed contract or a freshly accepted result may not be final yet.
+        return await client.readContract({ ...base, transactionHashVariant: TransactionHashVariant.LATEST_NONFINAL });
+      }
+    }
+    async function guarded(fn) {
+      busy(true);
+      showInfo('<span class="note">Reading from Studionet…</span>');
+      try { await fn(); } catch (err) { showError(friendly(err)); } finally { busy(false); }
+    }
+
+    function renderResult(v) {
+      if (!v || typeof v !== "object") { showInfo("<pre>" + esc(JSON.stringify(v)) + "</pre>"); return; }
+      const verdict = v.verdict || "NOT_CHECKED";
+      const ev = v.evidence || {};
+      const page = (p, label) => p ? "<tr><td>" + label + "</td><td>" + esc(p.http_status) + "</td><td>" + esc(p.fetch_mode) +
+        "</td><td>" + esc(p.text_chars) + "</td><td><code>" + esc((p.content_sha256 || "").slice(0, 16)) + "</code></td></tr>" +
+        (p.excerpt ? "<tr><td></td><td colspan='4' class='note'>" + esc(p.excerpt) + "</td></tr>" : "") : "";
+      showInfo(
+        '<div><span class="badge ' + esc(verdict) + '">' + esc(verdict === "NOT_CHECKED" ? "NOT CHECKED YET" : verdict) + "</span> " +
+        "<span class='note'>reason: <code>" + esc(v.reason_code || "") + "</code> · check <code>" + esc(v.check_id || "") + "</code></span></div>" +
+        (v.reason ? "<p>" + esc(v.reason) + "</p>" : "") +
+        "<dl>" +
+        "<dt>Project</dt><dd>" + esc(v.project_name) + "</dd>" +
+        "<dt>Official URL</dt><dd><code>" + esc(v.official_url) + "</code> (" + esc(v.official_page_status || "–") + ")</dd>" +
+        "<dt>Candidate URL</dt><dd><code>" + esc(v.candidate_url) + "</code> (" + esc(v.candidate_page_status || "–") + ")</dd>" +
+        "<dt>Domain relation</dt><dd><code>" + esc(v.domain_relation || "–") + "</code>" +
+          ((v.domain_signals || []).length ? " · " + esc(v.domain_signals.join("; ")) : "") + "</dd>" +
+        "<dt>Model labels</dt><dd>candidate: <code>" + esc(v.candidate_label || "–") + "</code>, official: <code>" + esc(v.official_label || "–") +
+          "</code>, asks wallet secret: <code>" + esc(v.asks_wallet_secret || "–") + "</code></dd>" +
+        (v.llm_reason ? "<dt>Model note</dt><dd class='note'>" + esc(v.llm_reason) + "</dd>" : "") +
+        "</dl>" +
+        (ev.official ? "<table><thead><tr><th>Page</th><th>HTTP</th><th>Fetch</th><th>Text chars</th><th>SHA-256</th></tr></thead><tbody>" +
+          page(ev.official, "official") + page(ev.candidate, "candidate") + "</tbody></table>" : "")
+      );
+    }
+
+    $("address").addEventListener("input", updateLinks);
+    $("preset").addEventListener("change", (e) => { if (e.target.value) $("checkId").value = e.target.value; });
+
+    $("list").onclick = () => guarded(async () => {
+      const rows = parseView(await readMethod("list_checks", []));
+      setRaw({ method: "list_checks", result: rows });
+      const list = Array.isArray(rows) ? rows : [];
+      $("listPanel").innerHTML = list.length
+        ? "<table><thead><tr><th>Check ID</th><th>Project</th><th>Candidate</th><th>Verdict</th><th>Reason</th></tr></thead><tbody>" +
+          list.map((r) => "<tr class='clickable' data-id='" + esc(r.check_id) + "'><td><code>" + esc(r.check_id) + "</code></td><td>" + esc(r.project_name) +
+            "</td><td><code>" + esc(r.candidate_url) + "</code></td><td><span class='badge " + esc(r.verdict || "NOT_CHECKED") + "'>" +
+            esc(r.verdict || "NOT CHECKED") + "</span></td><td><code>" + esc(r.reason_code) + "</code></td></tr>").join("") +
+          "</tbody></table><p class='hint'>Click a row to read its full result.</p>"
+        : "<p class='note'>No checks stored yet in this contract.</p>";
+      for (const tr of $("listPanel").querySelectorAll("tr.clickable")) {
+        tr.onclick = () => { $("checkId").value = tr.dataset.id; $("read").click(); };
+      }
+      showInfo("<span class='note'>" + list.length + " stored check(s). Pick one below or enter a check ID.</span>");
+    });
+    $("read").onclick = () => guarded(async () => {
+      const result = parseView(await readMethod("get_check", [checkId()]));
+      setRaw({ method: "get_check", keyless: true, chain: "studionet", chainId: 61999, result });
+      renderResult(result);
+    });
+    $("preview").onclick = async () => {
+      $("preview").disabled = true;
+      try {
+        const r = parseView(await readMethod("analyze_domains", [$("pProject").value.trim(), $("pOfficial").value.trim(), $("pCandidate").value.trim()]));
+        $("previewOut").textContent = JSON.stringify(r, null, 2);
+      } catch (err) { $("previewOut").textContent = "Could not preview: " + friendly(err); }
+      finally { $("preview").disabled = false; }
+    };
+
+    async function writeClient() {
+      if (!window.ethereum) {
+        throw new Error("No injected wallet found. Use GenLayer Studio for writes (built-in account), or open this page in a browser with a dedicated Studionet test wallet. Reads never need a wallet.");
+      }
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const account = accounts && accounts[0];
+      if (!account) throw new Error("Wallet returned no account.");
+      const client = createClient({ chain: studionet, account, provider: window.ethereum });
+      if (typeof client.connect === "function") await client.connect("studionet");
+      $("walletStatus").textContent = "Wallet connected for writes only: " + account + ". Confirm chain ID 61999 before you sign.";
+      return client;
+    }
+    $("register").onclick = () => guarded(async () => {
+      const args = [checkId("newId"), $("wProject").value.trim(), $("wOfficial").value.trim(), $("wCandidate").value.trim()];
+      const client = await writeClient();
+      const hash = await client.writeContract({ address: address(), functionName: "register_check", args });
+      setRaw({ method: "register_check", args, tx: hash });
+      showInfo("<strong>Submitted.</strong> Transaction <code>" + esc(hash) + "</code>. Wait until it succeeds, then click Run check.");
+    });
+    $("run").onclick = () => guarded(async () => {
+      const args = [checkId("newId")];
+      const client = await writeClient();
+      const hash = await client.writeContract({ address: address(), functionName: "run_check", args });
+      setRaw({ method: "run_check", args, tx: hash });
+      showInfo("<strong>Submitted.</strong> Transaction <code>" + esc(hash) + "</code>. Validators now fetch the pages and vote; when it is accepted, enter the ID above and click Read result.");
+    });
+
+    const params = new URLSearchParams(location.search);
+    const cfg = (window.LOOKALIKE_CONFIG || {});
+    if (params.get("address")) { $("address").value = params.get("address"); updateLinks(); }
+    else if (/^0x[0-9a-fA-F]{40}$/.test(cfg.address || "")) {
+      $("address").value = cfg.address; updateLinks();
+      $("configNote").textContent = "Default address from config.js" + (cfg.deployedOn ? " (deployed " + cfg.deployedOn + ")" : "") + ". Studionet is a temporary network and may be reset.";
+    } else {
+      $("configNote").textContent = "No live contract is configured in config.js yet. Paste an address, or open this page with ?address=0x….";
+    }
+    if (params.get("check")) $("checkId").value = params.get("check");
+  </script>
+</body>
+</html>
