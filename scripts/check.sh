@@ -12,6 +12,7 @@ if sys.version_info < (3, 12):
 PYV
 [ -d .venv ] || "$PY" -m venv .venv
 .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt
+.venv/bin/python scripts/build_psl.py --check
 .venv/bin/genvm-lint check contracts/lookalike_registry.py
 .venv/bin/python -m pytest -q tests
 echo "OK: lint + tests passed"

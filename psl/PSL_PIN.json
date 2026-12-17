@@ -1,0 +1,10 @@
+{
+  "source_url": "https://publicsuffix.org/list/public_suffix_list.dat",
+  "fetched": "2026-12-17T20:10+01:00 (Europe/Prague)",
+  "version": "2026-12-17_07-21-38_UTC",
+  "commit": "d55ac0cfb7319178f9a0fa26a12a5d259a553226",
+  "last_modified": "Thu, 17 Dec 2026 07:21:46 GMT",
+  "sha256": "8381fcca6b8704cb38e6c226af39684fd2e0b44ed6ffc82d59de4713c08b2b58",
+  "bytes": 352975,
+  "license": "MPL-2.0 (Mozilla Public License 2.0)"
+}

@@ -87,7 +87,7 @@ async function signer() {
 
 if (cmd === "--deploy") {
   const client = await signer();
-  const code = fs.readFileSync(path.join(here, "..", "contracts", "lookalike_registry.py"), "utf8");
+  const code = fs.readFileSync(process.env.LOOKALIKE_CONTRACT_FILE || path.join(here, "..", "contracts", "lookalike_registry.py"), "utf8");
   const est = await client.estimateTransactionFees({});
   console.log("fee deposit GEN:", (Number(est.feeValue) / 1e18).toFixed(6));
   const hash = await client.deployContract({ code, args: [], fees: { distribution: est.distribution, feeValue: est.feeValue } });
@@ -116,6 +116,8 @@ if (cmd === "--deploy") {
   console.log(JSON.stringify(await readView(contractAddress(), "list_checks", []), null, 1));
 } else if (cmd === "--domains") {
   console.log(JSON.stringify(await readView(contractAddress(), "analyze_domains", args), null, 1));
+} else if (cmd === "--view") {
+  console.log(JSON.stringify(await readView(contractAddress(), args[0], args.slice(1)), null, 1));
 } else if (cmd === "--tx") {
   const tx = await createClient({ chain: studionet }).getTransaction({ hash: args[0] });
   console.log(JSON.stringify({ status: tx.statusName ?? tx.status, exec: execResult(tx), to: tx.to ?? tx.recipient }, null, 1));
